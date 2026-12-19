@@ -1,17 +1,29 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../AuthContext'
 import './Login.css'
 
 function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
+ const { login } = useAuth()
+const navigate = useNavigate()
+const [email, setEmail] = useState('')
+const [password, setPassword] = useState('')
+const [message, setMessage] = useState('')
+const [submitting, setSubmitting] = useState(false)
 
-  const handleLogin = (event) => {
-    event.preventDefault()
-    setMessage('Login is not connected yet.')
+const handleLogin = async (event) => {
+  event.preventDefault()
+  setMessage('')
+  setSubmitting(true)
+  try {
+    await login(email, password)
+    navigate('/')
+  } catch (error) {
+    setMessage(error.message)
+  } finally {
+    setSubmitting(false)
   }
-
+}
   return (
     <div className="login-page">
       <div className="login-box">
@@ -49,8 +61,8 @@ function Login() {
 
           {message && <p className="form-message">{message}</p>}
 
-          <button type="submit" className="login-button">
-            Login
+          <button type="submit" className="login-button" disabled={submitting}>
+            {submitting ? 'Logging in...' : 'Login'}
           </button>
 
         </form>

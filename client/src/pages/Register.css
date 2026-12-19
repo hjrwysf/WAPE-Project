@@ -150,3 +150,6 @@
   font-size: 13px;
   text-align: center;
 }
+.form-message.success {
+  color:green;
+}

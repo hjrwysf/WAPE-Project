@@ -1,23 +1,47 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../AuthContext'
 import './Register.css'
 
 function Register() {
+  const { register } = useAuth()
+  const navigate = useNavigate()
+
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [isSuccess, setIsSuccess] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleRegister = (event) => {
+  const handleRegister = async (event) => {
     event.preventDefault()
+    setMessage('')
+    setIsSuccess(false)
+
+    if (password.length < 6) {
+      setMessage('Password must be at least 6 characters.')
+      return
+    }
 
     if (password !== confirmPassword) {
       setMessage('Passwords do not match.')
       return
     }
 
-    setMessage('Registration is not connected yet.')
+    setSubmitting(true)
+
+    try {
+      await register(name, email, password)
+      setIsSuccess(true)
+      setMessage('Account created! Redirecting to login...')
+      setTimeout(() => navigate('/login'), 1500)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -79,10 +103,18 @@ function Register() {
             />
           </div>
 
-          {message && <p className="form-message">{message}</p>}
+          {message && (
+            <p className={isSuccess ? 'form-message success' : 'form-message'}>
+              {message}
+            </p>
+          )}
 
-          <button type="submit" className="register-button">
-            Register
+          <button
+            type="submit"
+            className="register-button"
+            disabled={submitting}
+          >
+            {submitting ? 'Creating account...' : 'Register'}
           </button>
 
         </form>
