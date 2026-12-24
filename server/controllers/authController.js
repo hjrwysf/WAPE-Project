@@ -109,9 +109,40 @@ const logout = (req, res) => {
     });
   });
 };
+const getMe = async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        message: "Not authenticated",
+      });
+    }
+
+    const user = await User.findById(req.session.userId).select("-password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("Get user error:", error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
 
 module.exports = {
   register,
   login,
   logout,
+  getMe,
 };
