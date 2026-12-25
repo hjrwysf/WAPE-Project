@@ -1,16 +1,32 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import './Login.css'
+
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import './Login.css';
 
 function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLogin = (event) => {
-    event.preventDefault()
-    setMessage('Login is not connected yet.')
-  }
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setMessage('');
+    setIsSubmitting(true);
+
+    try {
+      await login(email, password);
+      navigate('/');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="login-page">
@@ -49,8 +65,12 @@ function Login() {
 
           {message && <p className="form-message">{message}</p>}
 
-          <button type="submit" className="login-button">
-            Login
+          <button
+            type="submit"
+            className="login-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Logging in...' : 'Login'}
           </button>
 
         </form>
@@ -63,14 +83,14 @@ function Login() {
             </Link>
           </p>
 
-         <Link to="/" className="back-button">
+          <Link to="/" className="back-button">
             Back to Movies
           </Link>
         </div>
 
       </div>
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
