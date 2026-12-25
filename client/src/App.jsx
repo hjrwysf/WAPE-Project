@@ -45,8 +45,41 @@ function HomePage() {
   };
 
   useEffect(() => {
-    fetchMovies();
-  }, []);
+  let ignore = false;
+
+  const loadMovies = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/movies', {
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to load movies');
+      }
+
+      const data = await response.json();
+
+      if (!ignore) {
+        setMovies(data);
+        setError('');
+      }
+    } catch (err) {
+      if (!ignore) {
+        setError(err.message);
+      }
+    } finally {
+      if (!ignore) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadMovies();
+
+  return () => {
+    ignore = true;
+  };
+}, []);
 
   const handleSaveMovie = async (movieData) => {
     try {
