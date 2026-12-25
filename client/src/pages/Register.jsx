@@ -1,24 +1,40 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import './Register.css'
+
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import './Register.css';
 
 function Register() {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [message, setMessage] = useState('')
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleRegister = (event) => {
-    event.preventDefault()
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const handleRegister = async (event) => {
+    event.preventDefault();
+    setMessage('');
 
     if (password !== confirmPassword) {
-      setMessage('Passwords do not match.')
-      return
+      setMessage('Passwords do not match.');
+      return;
     }
 
-    setMessage('Registration is not connected yet.')
-  }
+    setIsSubmitting(true);
+
+    try {
+      await register(name, email, password);
+      navigate('/login');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="register-page">
@@ -81,8 +97,12 @@ function Register() {
 
           {message && <p className="form-message">{message}</p>}
 
-          <button type="submit" className="register-button">
-            Register
+          <button
+            type="submit"
+            className="register-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Creating account...' : 'Register'}
           </button>
 
         </form>
@@ -102,7 +122,7 @@ function Register() {
 
       </div>
     </div>
-  )
+  );
 }
 
-export default Register
+export default Register;

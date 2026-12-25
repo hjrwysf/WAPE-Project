@@ -1,22 +1,27 @@
-import MovieCard from './MovieCard'
-import './MovieList.css'
 
-function MovieList(props) {
+import MovieCard from './MovieCard';
+import './MovieList.css';
+
+function MovieList({ movies, user, onEdit, onDelete }) {
   return (
     <div className="movie-list">
-      {props.movies.map((movie) => (
+      {movies.map((movie) => (
         <MovieCard
-          key={movie.id}
+          key={movie._id || movie.id}
+          movie={movie}
           title={movie.title}
           year={movie.year}
           rating={movie.rating}
           poster={movie.poster}
           genre={movie.genre}
           description={movie.description}
+          user={user}
+          onEdit={onEdit}
+          onDelete={onDelete}
         />
       ))}
     </div>
-  )
+  );
 }
 
-export default MovieList
+export default MovieList;
