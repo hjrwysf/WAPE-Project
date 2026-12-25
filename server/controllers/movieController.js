@@ -1,67 +1,48 @@
+const Movie = require('../models/movie');
 
-const Movie = require("../models/Movie");
-
-exports.getMovies = async (req, res) => {
+exports.createMovie = async (req, res) => {
+  console.log('REQ BODY:', JSON.stringify(req.body, null, 2));
   try {
-    const movies = await Movie.find().populate("owner", "username");
+    const movie = new Movie({
+      ...req.body,
+      user: req.user._id,
+    });
+    const savedMovie = await movie.save();
+    res.status(201).json(savedMovie);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+exports.getAllMovies = async (req, res) => {
+  try {
+    const movies = await Movie.find();
     res.status(200).json(movies);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-exports.getMovie = async (req, res) => {
-  try {
-    const movie = await Movie.findById(req.params.id).populate("owner", "username");
-
-    if (!movie) {
-      return res.status(404).json({ message: "Movie not found" });
-    }
-
-    res.status(200).json(movie);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-exports.createMovie = async (req, res) => {
-  try {
-    const movie = await Movie.create({
-      ...req.body,
-      owner: req.user._id,
-    });
-
-    res.status(201).json(movie);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};
-
 exports.updateMovie = async (req, res) => {
   try {
     const movie = await Movie.findById(req.params.id);
-
     if (!movie) {
-      return res.status(404).json({ message: "Movie not found" });
+      return res.status(404).json({ message: 'movie not found' });
     }
 
-    if (movie.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: "Not authorized" });
+    if (movie.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'forbidden: not the owner' });
     }
 
-    const allowedFields = [
-      "title", "genre", "rating", "year",
-      "duration", "description", "poster"
-    ];
+    const { user, ...safeBody } = req.body;
 
-    allowedFields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        movie[field] = req.body[field];
-      }
-    });
+    const updatedMovie = await Movie.findByIdAndUpdate(
+      req.params.id,
+      safeBody,
+      { new: true, runValidators: true }
+    );
 
-    await movie.save();
-    res.status(200).json(movie);
+    res.status(200).json(updatedMovie);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -70,17 +51,16 @@ exports.updateMovie = async (req, res) => {
 exports.deleteMovie = async (req, res) => {
   try {
     const movie = await Movie.findById(req.params.id);
-
     if (!movie) {
-      return res.status(404).json({ message: "Movie not found" });
+      return res.status(404).json({ message: 'movie not found' });
     }
 
-    if (movie.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: "Not authorized" });
+    if (movie.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'forbidden: not the owner' });
     }
 
     await movie.deleteOne();
-    res.status(200).json({ message: "Movie deleted successfully" });
+    res.status(200).json({ message: 'movie deleted successfully' });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

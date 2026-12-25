@@ -1,24 +1,12 @@
-
-const express = require("express");
+const express = require('express');
 const router = express.Router();
+const movieController = require('../controllers/movieController');
+const authMiddleware = require('../middleware/authMiddleware');
+const { validateMovieData, validateUpdateMovieData } = require('../middleware/validate');
 
-const {
-  getMovies,
-  getMovie,
-  createMovie,
-  updateMovie,
-  deleteMovie,
-} = require("../controllers/movieController");
-
-const authMiddleware = require("../middleware/authMiddleware");
-
-// Public routes
-router.get("/", getMovies);
-router.get("/:id", getMovie);
-
-// Protected routes
-router.post("/", authMiddleware, createMovie);
-router.put("/:id", authMiddleware, updateMovie);
-router.delete("/:id", authMiddleware, deleteMovie);
+router.post('/', authMiddleware, validateMovieData, movieController.createMovie);
+router.get('/', movieController.getAllMovies);
+router.put('/:id', authMiddleware, validateUpdateMovieData, movieController.updateMovie);
+router.delete('/:id', authMiddleware, movieController.deleteMovie);
 
 module.exports = router;
