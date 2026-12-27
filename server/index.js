@@ -10,6 +10,7 @@ const authRoutes = require("./routes/authRoutes");
 const movieRoutes = require("./routes/movieRoutes");
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(
   cors({
