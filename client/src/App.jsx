@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import './App.css';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function HomePage() {
   const { user } = useAuth();
@@ -26,8 +27,7 @@ function HomePage() {
 
   const fetchMovies = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/movies', {
-        credentials: 'include',
+            const response = await fetch(`${API_BASE_URL}/api/movies`, {        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -86,8 +86,8 @@ function HomePage() {
       const isEditing = Boolean(editingMovie);
 
       const url = isEditing
-        ? `http://localhost:5000/api/movies/${editingMovie._id}`
-        : 'http://localhost:5000/api/movies';
+  ? `${API_BASE_URL}/api/movies/${editingMovie._id}`
+  : `${API_BASE_URL}/api/movies`;
 
       const response = await fetch(url, {
         method: isEditing ? 'PUT' : 'POST',
@@ -126,7 +126,7 @@ function HomePage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/movies/${id}`,
+        `${API_BASE_URL}/api/movies/${id}`,
         {
           method: 'DELETE',
           credentials: 'include',
