@@ -49,7 +49,7 @@ function HomePage() {
 
   const loadMovies = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/movies', {
+      const response = await fetch(`${API_BASE_URL}/api/movies`, {
         credentials: 'include',
       });
 
